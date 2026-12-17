@@ -127,7 +127,7 @@ export function GalleryGrid({ media }: { media: GalleryMedia[] }) {
               >
                 Zurück
               </button>
-              <button type="button" className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink" onClick={() => setOpenId(null)}>
+              <button type="button" className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#14180a]" onClick={() => setOpenId(null)}>
                 Schließen
               </button>
               <button

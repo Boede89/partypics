@@ -5,9 +5,11 @@ import { notFound, redirect } from "next/navigation";
 import { AdminHeader } from "@/components/admin-header";
 import { DeleteAlbumButton } from "@/components/delete-album-button";
 import { PanelFallback } from "@/components/panel-fallback";
+import { BillingForm } from "@/components/billing-form";
 import { QrPanel } from "@/components/qr-panel";
 import { isAdmin } from "@/lib/auth";
 import { contributionLabel, formatEventDate } from "@/lib/format";
+import { dateInputValue, retentionDate } from "@/lib/pricing";
 import { prisma } from "@/lib/prisma";
 import { secondaryButton } from "@/lib/ui";
 import { qrPngDataUrl } from "@/lib/qr";
@@ -76,7 +78,19 @@ async function AlbumDetail({ params }: { params: Promise<{ id: string }> }) {
           ) : (
             <span className={`${secondaryButton} opacity-50`}>ZIP, sobald Fotos da sind</span>
           )}
+          <Link href={`/admin/albums/${album.id}/druck`} className={secondaryButton}>
+            Druck und Fotospiel
+          </Link>
         </div>
+        <BillingForm
+          albumId={album.id}
+          planTier={album.planTier}
+          planStatus={album.planStatus}
+          paidCents={album.paidCents == null ? "" : (album.paidCents / 100).toFixed(2).replace(".", ",")}
+          paidAt={dateInputValue(album.paidAt)}
+          retentionUntil={dateInputValue(retentionDate(album.eventDate, album.retentionUntil))}
+          paymentNote={album.paymentNote}
+        />
         <p className="max-w-md text-sm leading-6 text-muted">
           Der Link im QR-Code ist der Schlüssel für die Gäste. Wer ihn hat, kann hochladen. Für Handys im selben WLAN
           muss APP_URL die Adresse dieses Rechners sein, nicht localhost.

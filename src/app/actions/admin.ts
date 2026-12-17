@@ -6,9 +6,11 @@ import { adminPassword, clearAdminCookie, isAdmin, setAdminCookie } from "@/lib/
 import { safeEqual } from "@/lib/auth-token"
 import { deleteStoredObjects } from "@/lib/s3"
 import { prisma } from "@/lib/prisma"
+import { isPrintTheme } from "@/lib/print-themes"
+import { FEST_PRICE_CENTS, addMonths, parseDay, parseEuroToCents } from "@/lib/pricing"
 import { slugify } from "@/lib/slug"
 
-export type ActionState = { error: string }
+export type ActionState = { error: string; notice?: string }
 
 const loginFailures: number[] = []
 
@@ -92,6 +94,10 @@ export async function createAlbum(_prev: ActionState, formData: FormData): Promi
           eventDate: date,
           welcomeText,
           slug: slugify(title),
+          tableCardText: welcomeText || "Scannen und die eigenen Bilder ins Album legen.",
+          retentionUntil: addMonths(date, 12),
+          planTier: "probe",
+          planStatus: "offen",
         },
       })
       createdId = album.id
@@ -129,4 +135,104 @@ export async function deleteAlbum(formData: FormData) {
 
   revalidatePath("/admin")
   redirect("/admin")
+}
+
+async function ownedAlbum(id: string) {
+  if (!(await isAdmin())) return null
+  if (!id) return null
+  return prisma.album.findUnique({ where: { id } })
+}
+
+export async function savePrintSettings(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const id = String(formData.get("id") ?? "")
+  const album = await ownedAlbum(id)
+  if (!album) return { error: "Bitte zuerst anmelden." }
+
+  const themeId = String(formData.get("themeId") ?? "")
+  const headline = String(formData.get("headline") ?? "").trim()
+  const text = String(formData.get("text") ?? "").trim()
+  if (!isPrintTheme(themeId)) return { error: "Bitte ein Aussehen wählen." }
+  if (headline.length < 2 || headline.length > 80) return { error: "Die Überschrift braucht 2 bis 80 Zeichen." }
+  if (text.length > 280) return { error: "Der Kartentext darf höchstens 280 Zeichen haben." }
+
+  await prisma.album.update({
+    where: { id },
+    data: { printThemeId: themeId, cardHeadline: headline, tableCardText: text },
+  })
+  revalidatePath(`/admin/albums/${id}`)
+  revalidatePath(`/admin/albums/${id}/druck`)
+  return { error: "", notice: "Tischkarte gespeichert." }
+}
+
+export async function saveChallenges(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const id = String(formData.get("id") ?? "")
+  const album = await ownedAlbum(id)
+  if (!album) return { error: "Bitte zuerst anmelden." }
+
+  const intro = String(formData.get("intro") ?? "").trim()
+  if (intro.length > 200) return { error: "Der Satz unter der Aufgabe ist zu lang." }
+  const ids = formData
+    .getAll("task")
+    .filter((value): value is string => typeof value === "string")
+    .slice(0, 48)
+  const custom = String(formData.get("custom") ?? "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .slice(0, 40)
+    .map((line) => line.slice(0, 160))
+  if (ids.length === 0 && custom.length === 0) {
+    return { error: "Mindestens eine Aufgabe auswählen oder selbst schreiben." }
+  }
+
+  await prisma.album.update({
+    where: { id },
+    data: {
+      challengeEnabled: formData.get("enabled") === "on",
+      challengeIntro: intro,
+      selectedChallengeIds: JSON.stringify(ids),
+      customChallenges: JSON.stringify(custom),
+    },
+  })
+  revalidatePath(`/album/${album.slug}`)
+  revalidatePath(`/admin/albums/${id}/druck`)
+  return { error: "", notice: "Fotospiel gespeichert." }
+}
+
+export async function saveBilling(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const id = String(formData.get("id") ?? "")
+  const album = await ownedAlbum(id)
+  if (!album) return { error: "Bitte zuerst anmelden." }
+
+  const planTier = String(formData.get("planTier") ?? "")
+  const planStatus = String(formData.get("planStatus") ?? "")
+  if (planTier !== "probe" && planTier !== "fest") return { error: "Unbekanntes Paket." }
+  if (!["offen", "bezahlt", "beendet"].includes(planStatus)) return { error: "Unbekannter Stand." }
+
+  const cents = parseEuroToCents(String(formData.get("paidEuro") ?? ""))
+  if (cents === null) return { error: "Der Betrag ist keine gültige Zahl." }
+  const paidAt = parseDay(String(formData.get("paidAt") ?? ""))
+  const retentionUntil = parseDay(String(formData.get("retentionUntil") ?? ""))
+  const paymentNote = String(formData.get("paymentNote") ?? "").trim()
+  if (paymentNote.length > 300) return { error: "Die Notiz darf höchstens 300 Zeichen haben." }
+  if (String(formData.get("paidAt") ?? "") && !paidAt) return { error: "Das Zahldatum stimmt nicht." }
+  if (String(formData.get("retentionUntil") ?? "") && !retentionUntil) return { error: "Das Speicherdatum stimmt nicht." }
+
+  const resolvedPaidAt = planStatus === "bezahlt" ? paidAt ?? new Date() : paidAt
+  const resolvedCents = planTier === "fest" && cents === 0 && planStatus === "bezahlt" ? FEST_PRICE_CENTS : cents
+
+  await prisma.album.update({
+    where: { id },
+    data: {
+      planTier,
+      planStatus,
+      paidCents: resolvedCents,
+      paidAt: resolvedPaidAt,
+      paymentNote,
+      retentionUntil: retentionUntil ?? addMonths(album.eventDate, 12),
+    },
+  })
+  revalidatePath("/admin")
+  revalidatePath(`/admin/albums/${id}`)
+  return { error: "", notice: "Zahlung gespeichert." }
 }

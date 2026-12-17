@@ -7,6 +7,8 @@ import { Wordmark } from "@/components/wordmark";
 import { formatEventDate } from "@/lib/format";
 import { loadGallery } from "@/lib/gallery";
 import { maxUploadMb } from "@/lib/env";
+import { resolveChallengeTexts } from "@/lib/photo-challenges";
+import { prisma } from "@/lib/prisma";
 
 export default function GuestPage({ params }: { params: Promise<{ slug: string }> }) {
   return (
@@ -21,6 +23,19 @@ async function GuestAlbum({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const gallery = await loadGallery(slug);
   if (!gallery) notFound();
+  const album = await prisma.album.findUnique({
+    where: { slug },
+    select: {
+      challengeEnabled: true,
+      challengeIntro: true,
+      selectedChallengeIds: true,
+      customChallenges: true,
+    },
+  });
+  const challenges =
+    album?.challengeEnabled === false
+      ? []
+      : resolveChallengeTexts(album?.selectedChallengeIds ?? "[]", album?.customChallenges ?? "[]");
   const eventDate = new Date(gallery.album.eventDate);
 
   return (
@@ -37,7 +52,12 @@ async function GuestAlbum({ params }: { params: Promise<{ slug: string }> }) {
           {gallery.album.welcomeText || "Ladet die Momente hoch, die ihr festhalten wollt. Ein Name ist freiwillig."}
         </p>
       </header>
-      <AlbumDesk initial={gallery} maxMb={maxUploadMb()} />
+      <AlbumDesk
+        initial={gallery}
+        maxMb={maxUploadMb()}
+        challenges={challenges}
+        challengeIntro={album?.challengeIntro || "Foto machen und ins Album laden."}
+      />
     </main>
   );
 }

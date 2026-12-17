@@ -137,7 +137,7 @@ export function LiveShow({ initial, qrSrc }: { initial: GalleryPayload; qrSrc: s
           <button type="button" onClick={() => step(1)} className="rounded-full bg-white/10 px-3 py-2 text-sm backdrop-blur">
             Vor
           </button>
-          <button type="button" onClick={toggleFull} className="rounded-full bg-white px-3 py-2 text-sm font-semibold text-ink">
+          <button type="button" onClick={toggleFull} className="rounded-full bg-white px-3 py-2 text-sm font-semibold text-[#14180a]">
             {isFull ? "Fenster" : "Vollbild"}
           </button>
         </div>

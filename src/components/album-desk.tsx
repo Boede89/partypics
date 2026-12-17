@@ -3,6 +3,7 @@
 import { useEffect } from "react"
 import Link from "next/link"
 import { GalleryGrid } from "@/components/gallery-grid"
+import { GuestChallenge } from "@/components/guest-challenge"
 import { GuestUploader } from "@/components/guest-uploader"
 import { useGallery } from "@/components/use-gallery"
 import { contributionLabel } from "@/lib/format"
@@ -12,9 +13,13 @@ import type { GalleryPayload } from "@/lib/types"
 export function AlbumDesk({
   initial,
   maxMb,
+  challenges,
+  challengeIntro,
 }: {
   initial: GalleryPayload
   maxMb: number
+  challenges: string[]
+  challengeIntro: string
 }) {
   const { data, refresh } = useGallery(initial.album.slug, initial, 8000)
   const photos = data.media.filter((item) => item.kind === "image").length
@@ -26,6 +31,7 @@ export function AlbumDesk({
 
   return (
     <div className="mt-8 space-y-8">
+      <GuestChallenge title={data.album.title} intro={challengeIntro} tasks={challenges} />
       <GuestUploader slug={initial.album.slug} maxMb={maxMb} onUploaded={() => refresh(true)} />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h2 className="font-serif text-4xl tracking-tight">Galerie</h2>

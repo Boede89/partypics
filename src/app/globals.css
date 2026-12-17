@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f3eee6;
-  --foreground: #1c1915;
-  --paper: #fbf7f2;
-  --ink: #1c1915;
-  --muted: #5e564e;
-  --line: #e3d8c9;
-  --wine: #7c2f3b;
-  --wine-deep: #5e232c;
-  --sage: #3d5c4c;
-  --gold: #a9783b;
+  --background: #101412;
+  --foreground: #f3f6f1;
+  --paper: #18211c;
+  --ink: #f3f6f1;
+  --muted: #b7c2b8;
+  --line: #2c3a32;
+  --wine: #d6f25c;
+  --wine-deep: #c3e24a;
+  --sage: #8fd6c4;
+  --gold: #ff6b4a;
 }
 
 @theme inline {
@@ -29,20 +29,20 @@
 }
 
 html {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 body {
   background:
-    radial-gradient(1100px 480px at 8% -10%, rgba(124, 47, 59, 0.09), transparent 55%),
-    radial-gradient(900px 420px at 100% 0%, rgba(169, 120, 59, 0.16), transparent 46%),
+    linear-gradient(180deg, rgba(214, 242, 92, 0.08), transparent 320px),
     var(--background);
   color: var(--foreground);
   font-family: var(--font-outfit), sans-serif;
 }
 
 ::selection {
-  background: #efd0cc;
+  background: #d6f25c;
+  color: #14180a;
 }
 
 :focus-visible {
@@ -121,4 +121,35 @@ dialog.viewer[open] {
     width: 92mm !important;
     height: 92mm !important;
   }
+
+  .print-sheet {
+    background: white !important;
+    color: #14180a !important;
+  }
+}
+
+.print-sheet {
+  background: white;
+  color: #14180a;
+}
+
+.print-card,
+.task-card {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.task-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.task-card {
+  display: flex;
+  min-height: 68mm;
+  flex-direction: column;
+  border: 1px dashed #b9b3a8;
+  background: white;
+  padding: 7mm;
+  break-inside: avoid;
 }

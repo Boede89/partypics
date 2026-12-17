@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { Fraunces, Outfit } from "next/font/google";
+import { Figtree, Syne } from "next/font/google";
 import "./globals.css";
 
-const outfit = Outfit({
+const figtree = Figtree({
   subsets: ["latin"],
   variable: "--font-outfit",
   display: "swap",
 });
 
-const fraunces = Fraunces({
+const syne = Syne({
   subsets: ["latin"],
   variable: "--font-fraunces",
   display: "swap",
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="de" className={`${outfit.variable} ${fraunces.variable} h-full antialiased`}>
+    <html lang="de" className={`${figtree.variable} ${syne.variable} h-full antialiased`}>
       <body className="min-h-full">{children}</body>
     </html>
   );

@@ -8,14 +8,28 @@ datasource db {
 }
 
 model Album {
-  id          String   @id @default(cuid())
-  slug        String   @unique
-  title       String
-  eventDate   DateTime
-  welcomeText String   @default("")
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  media       Media[]
+  id                   String    @id @default(cuid())
+  slug                 String    @unique
+  title                String
+  eventDate            DateTime
+  welcomeText          String    @default("")
+  printThemeId         String    @default("raster")
+  cardHeadline         String    @default("Alle Fotos an einen Ort")
+  tableCardText        String    @default("")
+  challengeEnabled     Boolean   @default(true)
+  challengeIntro       String    @default("Eine Karte ziehen, das Foto machen und ins Album laden.")
+  planTier             String    @default("probe")
+  planStatus           String    @default("offen")
+  paidAt               DateTime?
+  paidCents            Int?
+  paymentNote          String    @default("")
+  retentionUntil       DateTime?
+  trialPhotoLimit      Int       @default(20)
+  selectedChallengeIds String    @default("[]")
+  customChallenges     String    @default("[]")
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  media                Media[]
 }
 
 model Media {
