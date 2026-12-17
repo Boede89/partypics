@@ -8,6 +8,7 @@ import { formatEventDate } from "@/lib/format";
 import { loadGallery } from "@/lib/gallery";
 import { maxUploadMb } from "@/lib/env";
 import { albumIsOpen } from "@/lib/album-access";
+import { DEMO_FILE_LIMIT, isLiveDemo } from "@/lib/demo";
 import { resolveChallengeTexts } from "@/lib/photo-challenges";
 import { prisma } from "@/lib/prisma";
 
@@ -29,6 +30,7 @@ async function GuestAlbum({ params }: { params: Promise<{ slug: string }> }) {
     select: {
       ownerId: true,
       planStatus: true,
+      demoUntil: true,
       challengeEnabled: true,
       challengeIntro: true,
       selectedChallengeIds: true,
@@ -41,7 +43,9 @@ async function GuestAlbum({ params }: { params: Promise<{ slug: string }> }) {
         <Wordmark />
         <h1 className="mt-8 font-serif text-5xl tracking-tight">{gallery.album.title}</h1>
         <p className="mt-4 text-lg leading-8 text-muted">
-          Dieses Album ist noch nicht freigeschaltet. Gäste können hier noch keine Fotos hochladen.
+          {album.planStatus === "demo"
+            ? "Die Demo ist abgelaufen. Neue Fotos sind nicht mehr möglich."
+            : "Dieses Album ist noch nicht freigeschaltet. Gäste können hier noch keine Fotos hochladen."}
         </p>
       </main>
     );
@@ -62,6 +66,12 @@ async function GuestAlbum({ params }: { params: Promise<{ slug: string }> }) {
         <h1 className="mt-3 font-serif text-5xl leading-[1.05] tracking-tight sm:text-6xl">
           {gallery.album.title}
         </h1>
+        {album && isLiveDemo(album) ? (
+          <p className="mt-4 rounded-2xl border border-wine/40 bg-wine/10 px-4 py-3 text-sm leading-6">
+            Demo. Höchstens {DEMO_FILE_LIMIT} Dateien, kein ZIP-Download
+            {album.demoUntil ? `, offen bis ${formatEventDate(album.demoUntil)}` : ""}.
+          </p>
+        ) : null}
         <p className="mt-4 whitespace-pre-wrap text-lg leading-8 text-muted">
           {gallery.album.welcomeText || "Ladet die Momente hoch, die ihr festhalten wollt. Ein Name ist freiwillig."}
         </p>

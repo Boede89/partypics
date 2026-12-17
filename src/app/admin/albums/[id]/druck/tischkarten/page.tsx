@@ -49,6 +49,7 @@ async function TableCards({ params }: { params: Promise<{ id: string }> }) {
             headline={album.cardHeadline}
             text={text}
             qrSrc={qrSrc}
+            demo={album.planStatus === "demo"}
           />
         ))}
       </div>

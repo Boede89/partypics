@@ -22,6 +22,7 @@ export function TableCard({
   headline,
   text,
   qrSrc,
+  demo = false,
 }: {
   theme: PrintThemeId
   title: string
@@ -29,11 +30,12 @@ export function TableCard({
   headline: string
   text: string
   qrSrc: string
+  demo?: boolean
 }) {
   return (
     <article className={`print-card flex min-h-[118mm] flex-col ${frames[theme]}`}>
       <div className={`flex items-center justify-between px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] ${bars[theme]}`}>
-        <span>Partypics</span>
+        <span>{demo ? "Demo · Partypics" : "Partypics"}</span>
         <span>{dateLabel}</span>
       </div>
       <div className="flex flex-1 flex-col px-5 py-4">

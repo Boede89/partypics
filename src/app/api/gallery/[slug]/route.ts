@@ -6,7 +6,7 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
   const { slug } = await context.params
   const album = await prisma.album.findUnique({
     where: { slug },
-    select: { ownerId: true, planStatus: true },
+    select: { ownerId: true, planStatus: true, demoUntil: true },
   })
   if (!album) return Response.json({ error: "Album nicht gefunden." }, { status: 404 })
   if (!albumIsOpen(album)) {

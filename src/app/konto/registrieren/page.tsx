@@ -18,7 +18,7 @@ export default function RegisterPage() {
       <section className="mt-8 rounded-[2rem] border border-line bg-paper p-7">
         <h1 className="font-serif text-4xl tracking-tight">Konto anlegen</h1>
         <p className="mt-2 text-sm leading-6 text-muted">
-          Für dich als Gastgeber. Die Gäste deiner Feier brauchen kein Konto. Ein neues Album bleibt geschlossen, bis es bezahlt ist.
+          Für dich als Gastgeber. Die Gäste deiner Feier brauchen kein Konto. Das erste Album ist eine Demo: drei Tage, 15 Dateien, kein ZIP.
         </p>
         <form action={action} className="mt-6 space-y-4">
           <label className="block text-sm font-medium" htmlFor="name">

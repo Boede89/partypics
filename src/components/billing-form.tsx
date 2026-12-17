@@ -32,7 +32,7 @@ export function BillingForm({
       <div>
         <h2 className="font-serif text-3xl tracking-tight">Zahlung und Speicher</h2>
         <p className="mt-2 text-sm leading-6 text-muted">
-          Kartenzahlung folgt später. Bis dahin trägst du den Eingang hier ein. Die Fest-Karte kostet {formatEuro(4900)} einmalig, die Fotos bleiben 12 Monate ab dem Festtag.
+          Kartenzahlung folgt später. Bis dahin trägst du den Eingang hier ein. Bezahlt oder Geschenkt beendet eine Demo: das Limit von 15 Dateien fällt weg, der ZIP-Download geht, und der Speicher gilt 12 Monate ab dem Festtag. Die Fest-Karte kostet {formatEuro(4900)}.
         </p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -47,6 +47,7 @@ export function BillingForm({
           Stand
           <select name="planStatus" defaultValue={planStatus} className={`${textField} mt-2`}>
             <option value="offen">Offen</option>
+            <option value="demo">Demo</option>
             <option value="geschenkt">Geschenkt</option>
             <option value="bezahlt">Bezahlt</option>
             <option value="beendet">Beendet</option>

@@ -219,7 +219,7 @@ export async function saveBilling(_prev: ActionState, formData: FormData): Promi
   const planTier = String(formData.get("planTier") ?? "")
   const planStatus = String(formData.get("planStatus") ?? "")
   if (planTier !== "probe" && planTier !== "fest") return { error: "Unbekanntes Paket." }
-  if (!["offen", "bezahlt", "beendet", "geschenkt"].includes(planStatus)) return { error: "Unbekannter Stand." }
+  if (!["offen", "demo", "bezahlt", "beendet", "geschenkt"].includes(planStatus)) return { error: "Unbekannter Stand." }
 
   const cents = parseEuroToCents(String(formData.get("paidEuro") ?? ""))
   if (cents === null) return { error: "Der Betrag ist keine gültige Zahl." }
@@ -231,18 +231,20 @@ export async function saveBilling(_prev: ActionState, formData: FormData): Promi
   if (String(formData.get("retentionUntil") ?? "") && !retentionUntil) return { error: "Das Speicherdatum stimmt nicht." }
 
   const gifted = planStatus === "geschenkt"
+  const unlock = gifted || planStatus === "bezahlt"
   const resolvedPaidAt = gifted ? null : planStatus === "bezahlt" ? paidAt ?? new Date() : paidAt
   const resolvedCents = gifted ? 0 : planTier === "fest" && cents === 0 && planStatus === "bezahlt" ? FEST_PRICE_CENTS : cents
 
   await prisma.album.update({
     where: { id },
     data: {
-      planTier: gifted ? "fest" : planTier,
+      planTier: unlock ? "fest" : planTier,
       planStatus,
       paidCents: resolvedCents,
       paidAt: resolvedPaidAt,
       paymentNote,
-      retentionUntil: retentionUntil ?? addMonths(album.eventDate, 12),
+      retentionUntil: unlock ? retentionUntil ?? addMonths(album.eventDate, 12) : retentionUntil ?? album.retentionUntil,
+      demoUntil: unlock ? null : album.demoUntil,
     },
   })
   revalidatePath("/admin")

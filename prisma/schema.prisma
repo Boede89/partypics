@@ -24,6 +24,7 @@ model Album {
   paidCents            Int?
   paymentNote          String    @default("")
   retentionUntil       DateTime?
+  demoUntil            DateTime?
   trialPhotoLimit      Int       @default(20)
   selectedChallengeIds String    @default("[]")
   customChallenges     String    @default("[]")

@@ -9,6 +9,7 @@ import { formatEventDate } from "@/lib/format"
 import { prisma } from "@/lib/prisma"
 import { qrPngDataUrl } from "@/lib/qr"
 import { albumIsOpen } from "@/lib/album-access"
+import { DEMO_DAYS, DEMO_FILE_LIMIT, isLiveDemo } from "@/lib/demo"
 import { statusLabel } from "@/lib/pricing"
 import { appBaseUrl } from "@/lib/urls"
 import { secondaryButton } from "@/lib/ui"
@@ -54,9 +55,15 @@ async function OwnAlbum({ params }: { params: Promise<{ id: string }> }) {
         <div>
           <h1 className="font-serif text-5xl tracking-tight">{album.title}</h1>
           <p className="mt-2 text-muted">{statusLabel(album.planStatus)}</p>
-          {albumIsOpen(album) ? null : (
+          {isLiveDemo(album) ? (
             <p className="mt-3 max-w-md text-sm leading-6 text-muted">
-              Gäste können den Link noch nicht benutzen. Das Album öffnet sich, sobald es bezahlt ist.
+              Demo für {DEMO_DAYS} Tage und höchstens {DEMO_FILE_LIMIT} Dateien. Kein ZIP. Die Zahlung hebt das Limit auf und speichert die Bilder 12 Monate.
+            </p>
+          ) : albumIsOpen(album) ? null : (
+            <p className="mt-3 max-w-md text-sm leading-6 text-muted">
+              {album.planStatus === "demo"
+                ? "Die Demo ist abgelaufen. Eine Zahlung macht daraus das echte Album."
+                : "Gäste können den Link noch nicht benutzen. Das Album öffnet sich, sobald es bezahlt ist."}
             </p>
           )}
         </div>
@@ -67,9 +74,13 @@ async function OwnAlbum({ params }: { params: Promise<{ id: string }> }) {
           <Link href={`/album/${album.slug}/live`} className={secondaryButton} target="_blank">
             Diashow
           </Link>
-          <a href={`/api/konto/alben/${album.id}/zip`} className={secondaryButton}>
-            Originale als ZIP
-          </a>
+          {album.planStatus === "demo" ? (
+            <span className={`${secondaryButton} opacity-50`}>ZIP nach der Zahlung</span>
+          ) : (
+            <a href={`/api/konto/alben/${album.id}/zip`} className={secondaryButton}>
+              Originale als ZIP
+            </a>
+          )}
           <Link href={`/konto/alben/${album.id}/druck`} className={secondaryButton}>
             Druck und Fotospiel
           </Link>

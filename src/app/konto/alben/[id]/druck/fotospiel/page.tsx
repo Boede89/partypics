@@ -69,7 +69,10 @@ async function OwnChallengePrint({
         <div className="task-grid">
           {tasks.map((task, index) => (
             <article key={`${task}-${index}`} className="task-card">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#5c584f]">{album.title}</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#5c584f]">
+                {album.planStatus === "demo" ? "Demo · " : ""}
+                {album.title}
+              </p>
               <p className="mt-3 font-serif text-[1.35rem] leading-snug">{task}</p>
               <p className="mt-auto pt-3 text-[11px] leading-4 text-[#5c584f]">{intro}</p>
             </article>

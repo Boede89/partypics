@@ -21,7 +21,7 @@ export function OwnAlbumForm() {
     <form action={action} className="space-y-4 rounded-[1.6rem] border border-line bg-paper p-6">
       <h2 className="font-serif text-3xl tracking-tight">Album anlegen</h2>
       <p className="text-sm leading-6 text-muted">
-        Das Album bleibt für Gäste geschlossen, bis es bezahlt ist. Eine Demo, die keine echte Feier ersetzt, kommt noch.
+        Ein Album pro Konto. Die Demo läuft drei Tage, fasst 15 Dateien und trägt überall den Hinweis Demo. Die Zahlung macht daraus die echte Feier mit 12 Monaten Speicher.
       </p>
       <label className="block text-sm font-medium">
         Titel

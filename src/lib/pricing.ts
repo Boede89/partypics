@@ -24,6 +24,7 @@ export function planLabel(tier: string) {
 }
 
 export function statusLabel(status: string) {
+  if (status === "demo") return "Demo"
   if (status === "bezahlt") return "Bezahlt"
   if (status === "geschenkt") return "Geschenkt"
   if (status === "beendet") return "Beendet"

@@ -7,7 +7,15 @@ import type { GalleryPayload } from "@/lib/types"
 
 const SLIDE_MS = 7000
 
-export function LiveShow({ initial, qrSrc }: { initial: GalleryPayload; qrSrc: string }) {
+export function LiveShow({
+  initial,
+  qrSrc,
+  demo = false,
+}: {
+  initial: GalleryPayload
+  qrSrc: string
+  demo?: boolean
+}) {
   const { data } = useGallery(initial.album.slug, initial, 4000)
   const slides = useMemo(
     () =>
@@ -124,7 +132,9 @@ export function LiveShow({ initial, qrSrc }: { initial: GalleryPayload; qrSrc: s
 
       <div className="absolute left-0 right-0 top-0 flex items-start justify-between gap-4 bg-gradient-to-b from-black/70 to-transparent p-5 sm:p-7">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.28em] text-[#d7b48a]">Partypics</p>
+          <p className="text-[11px] uppercase tracking-[0.28em] text-[#d7b48a]">
+            {demo ? "Demo · Partypics" : "Partypics"}
+          </p>
           <h1 className="mt-1 max-w-[70vw] truncate font-serif text-2xl sm:text-4xl">{data.album.title}</h1>
         </div>
         <div className="flex gap-2">

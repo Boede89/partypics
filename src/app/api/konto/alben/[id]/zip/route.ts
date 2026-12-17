@@ -9,11 +9,14 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const { id } = await context.params
   const album = await prisma.album.findFirst({
     where: { id, ownerId: user.id },
-    select: { id: true, ownerId: true, planStatus: true },
+    select: { id: true, ownerId: true, planStatus: true, demoUntil: true },
   })
   if (!album) return new Response("Album nicht gefunden.", { status: 404 })
-  if (!albumIsOpen(album)) {
-    return Response.json({ error: "Dieses Album ist noch nicht freigeschaltet." }, { status: 403 })
+  if (album.planStatus === "demo" || !albumIsOpen(album)) {
+    return Response.json(
+      { error: album.planStatus === "demo" ? "In der Demo gibt es keinen ZIP-Download." : "Dieses Album ist noch nicht freigeschaltet." },
+      { status: 403 },
+    )
   }
   return albumZipResponse(id)
 }

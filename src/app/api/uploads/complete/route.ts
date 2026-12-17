@@ -49,7 +49,7 @@ export async function POST(request: Request) {
 
   const media = await prisma.media.findUnique({
     where: { id: mediaId },
-    include: { album: { select: { ownerId: true, planStatus: true } } },
+    include: { album: { select: { ownerId: true, planStatus: true, demoUntil: true } } },
   })
   if (!media) {
     return Response.json({ error: "Upload nicht gefunden." }, { status: 404 })

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { hashPassword, verifyPassword } from "@/lib/password"
 import { prisma } from "@/lib/prisma"
-import { addMonths } from "@/lib/pricing"
+import { DEMO_DAYS, addDays } from "@/lib/demo"
 import { slugify } from "@/lib/slug"
 import { clearUserCookie, currentUser, setUserCookie } from "@/lib/user-session"
 import type { ActionState } from "@/app/actions/admin"
@@ -87,6 +87,11 @@ export async function createOwnAlbum(_prev: ActionState, formData: FormData): Pr
   const user = await currentUser()
   if (!user) return { error: "Bitte zuerst anmelden." }
 
+  const existing = await prisma.album.count({ where: { ownerId: user.id } })
+  if (existing > 0) {
+    return { error: "In der Demo gibt es ein Album pro Konto. Die Zahlung macht daraus die echte Feier." }
+  }
+
   const title = String(formData.get("title") ?? "").trim().replace(/\s+/g, " ")
   const eventDate = String(formData.get("eventDate") ?? "")
   const welcomeText = String(formData.get("welcomeText") ?? "").trim()
@@ -105,10 +110,11 @@ export async function createOwnAlbum(_prev: ActionState, formData: FormData): Pr
           welcomeText,
           slug: slugify(title),
           tableCardText: welcomeText || "Scannen und die eigenen Bilder ins Album legen.",
-          retentionUntil: addMonths(date, 12),
           ownerId: user.id,
           planTier: "probe",
-          planStatus: "offen",
+          planStatus: "demo",
+          demoUntil: addDays(new Date(), DEMO_DAYS),
+          retentionUntil: addDays(new Date(), DEMO_DAYS),
         },
       })
       createdId = album.id

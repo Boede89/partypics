@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto"
 import { classifyUpload, cleanGuestName, originalObjectKey } from "@/lib/files"
 import { maxUploadBytes, maxUploadMb } from "@/lib/env"
 import { albumIsOpen } from "@/lib/album-access"
+import { DEMO_FILE_LIMIT } from "@/lib/demo"
 import { prisma } from "@/lib/prisma"
 import { presignUpload } from "@/lib/s3"
 
@@ -45,7 +46,21 @@ export async function POST(request: Request) {
     return Response.json({ error: "Album nicht gefunden." }, { status: 404 })
   }
   if (!albumIsOpen(album)) {
-    return Response.json({ error: "Dieses Album ist noch nicht freigeschaltet." }, { status: 403 })
+    return Response.json(
+      { error: album.planStatus === "demo" ? "Die Demo ist abgelaufen." : "Dieses Album ist noch nicht freigeschaltet." },
+      { status: 403 },
+    )
+  }
+  if (album.planStatus === "demo") {
+    const used = await prisma.media.count({
+      where: { albumId: album.id, status: { in: ["pending", "ready"] } },
+    })
+    if (used >= DEMO_FILE_LIMIT) {
+      return Response.json(
+        { error: `Die Demo fasst ${DEMO_FILE_LIMIT} Dateien. Danach ist Schluss.` },
+        { status: 403 },
+      )
+    }
   }
 
   const mediaId = randomUUID()
