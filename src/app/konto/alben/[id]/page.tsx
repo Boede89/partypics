@@ -8,6 +8,7 @@ import { QrPanel } from "@/components/qr-panel"
 import { formatEventDate } from "@/lib/format"
 import { prisma } from "@/lib/prisma"
 import { qrPngDataUrl } from "@/lib/qr"
+import { albumIsOpen } from "@/lib/album-access"
 import { statusLabel } from "@/lib/pricing"
 import { appBaseUrl } from "@/lib/urls"
 import { secondaryButton } from "@/lib/ui"
@@ -53,6 +54,11 @@ async function OwnAlbum({ params }: { params: Promise<{ id: string }> }) {
         <div>
           <h1 className="font-serif text-5xl tracking-tight">{album.title}</h1>
           <p className="mt-2 text-muted">{statusLabel(album.planStatus)}</p>
+          {albumIsOpen(album) ? null : (
+            <p className="mt-3 max-w-md text-sm leading-6 text-muted">
+              Gäste können den Link noch nicht benutzen. Das Album öffnet sich, sobald es bezahlt ist.
+            </p>
+          )}
         </div>
         <div className="flex flex-wrap gap-3">
           <Link href={`/album/${album.slug}`} className={secondaryButton} target="_blank">

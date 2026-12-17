@@ -1,7 +1,7 @@
 import { Suspense } from "react"
 import { connection } from "next/server"
 import { redirect } from "next/navigation"
-import { deletePerson, setComplimentary, setPersonPassword } from "@/app/actions/people"
+import { deletePerson, setPersonPassword } from "@/app/actions/people"
 import { AdminHeader } from "@/components/admin-header"
 import { CreatePersonForm } from "@/components/create-person-form"
 import { PanelFallback } from "@/components/panel-fallback"
@@ -36,7 +36,7 @@ async function People() {
       <section className="space-y-4">
         <h1 className="font-serif text-4xl tracking-tight">Konten</h1>
         <p className="text-sm leading-6 text-muted">
-          Kostenlose Konten legen neue Alben als Geschenk an. Deine eigenen Alben bleiben davon unabhängig und können ebenfalls Geschenke sein.
+          Konten registrieren sich selbst. Hier siehst du sie und kannst ein Passwort neu setzen. Alben, die du selbst als Geschenk anlegst, bleiben davon getrennt.
         </p>
         {users.length === 0 ? (
           <p className="text-muted">Noch kein Konto.</p>
@@ -47,8 +47,7 @@ async function People() {
                 <div>
                   <p className="font-serif text-2xl">{user.name || user.email}</p>
                   <p className="text-sm text-muted">
-                    {user.email} · {user._count.albums} {user._count.albums === 1 ? "Album" : "Alben"} ·{" "}
-                    {user.complimentary ? "Kostenlos" : "Regulär"}
+                    {user.email} · {user._count.albums} {user._count.albums === 1 ? "Album" : "Alben"}
                   </p>
                 </div>
                 <form action={setPersonPassword} className="flex flex-wrap items-center gap-2">
@@ -59,13 +58,6 @@ async function People() {
                   </button>
                 </form>
                 <div className="flex flex-wrap gap-3">
-                  <form action={setComplimentary}>
-                    <input type="hidden" name="id" value={user.id} />
-                    <input type="hidden" name="complimentary" value={user.complimentary ? "0" : "1"} />
-                    <button type="submit" className={secondaryButton}>
-                      {user.complimentary ? "Kostenlos beenden" : "Kostenlos stellen"}
-                    </button>
-                  </form>
                   <form action={deletePerson}>
                     <input type="hidden" name="id" value={user.id} />
                     <button type="submit" className="text-sm text-wine">

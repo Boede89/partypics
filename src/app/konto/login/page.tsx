@@ -44,6 +44,12 @@ async function LoginScreen({
         ) : (
           <div className="mt-6">
             <UserLoginForm next={next} />
+            <p className="mt-4 text-sm text-muted">
+              Noch kein Konto?{" "}
+              <Link href="/konto/registrieren" className="text-ink underline">
+                Registrieren
+              </Link>
+            </p>
           </div>
         )}
       </section>

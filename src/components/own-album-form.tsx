@@ -13,7 +13,7 @@ function today() {
   return local.toISOString().slice(0, 10)
 }
 
-export function OwnAlbumForm({ complimentary }: { complimentary: boolean }) {
+export function OwnAlbumForm() {
   const [state, action, pending] = useActionState(createOwnAlbum, initial)
   const [date, setDate] = useState(today)
 
@@ -21,9 +21,7 @@ export function OwnAlbumForm({ complimentary }: { complimentary: boolean }) {
     <form action={action} className="space-y-4 rounded-[1.6rem] border border-line bg-paper p-6">
       <h2 className="font-serif text-3xl tracking-tight">Album anlegen</h2>
       <p className="text-sm leading-6 text-muted">
-        {complimentary
-          ? "Dieses Konto ist kostenlos. Das Album wird als Geschenk geführt."
-          : "Dieses Konto ist noch nicht als kostenlos markiert. Das Album startet als Probe."}
+        Das Album bleibt für Gäste geschlossen, bis es bezahlt ist. Eine Demo, die keine echte Feier ersetzt, kommt noch.
       </p>
       <label className="block text-sm font-medium">
         Titel

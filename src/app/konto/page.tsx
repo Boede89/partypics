@@ -34,7 +34,7 @@ async function KontoHome() {
 
   return (
     <div className="grid items-start gap-8 lg:grid-cols-[0.9fr_1.1fr]">
-      <OwnAlbumForm complimentary={user.complimentary} />
+      <OwnAlbumForm />
       <section>
         <h1 className="font-serif text-4xl tracking-tight">{user.name || "Deine Alben"}</h1>
         <p className="mt-2 text-sm text-muted">{user.email}</p>

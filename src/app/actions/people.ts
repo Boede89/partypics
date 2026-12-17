@@ -33,7 +33,7 @@ export async function createPerson(_prev: ActionState, formData: FormData): Prom
         email,
         name,
         passwordHash: await hashPassword(password),
-        complimentary: formData.get("complimentary") === "on",
+        complimentary: false,
       },
     })
   } catch (error) {
@@ -54,15 +54,6 @@ export async function setPersonPassword(formData: FormData) {
     where: { id },
     data: { passwordHash: await hashPassword(password) },
   })
-  revalidatePath("/admin/nutzer")
-  redirect("/admin/nutzer")
-}
-
-export async function setComplimentary(formData: FormData) {
-  if (!(await isAdmin())) redirect("/admin/login")
-  const id = String(formData.get("id") ?? "")
-  const complimentary = formData.get("complimentary") === "1"
-  await prisma.user.update({ where: { id }, data: { complimentary } })
   revalidatePath("/admin/nutzer")
   redirect("/admin/nutzer")
 }

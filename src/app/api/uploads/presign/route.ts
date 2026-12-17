@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto"
 import { classifyUpload, cleanGuestName, originalObjectKey } from "@/lib/files"
 import { maxUploadBytes, maxUploadMb } from "@/lib/env"
+import { albumIsOpen } from "@/lib/album-access"
 import { prisma } from "@/lib/prisma"
 import { presignUpload } from "@/lib/s3"
 
@@ -42,6 +43,9 @@ export async function POST(request: Request) {
   const album = await prisma.album.findUnique({ where: { slug } })
   if (!album) {
     return Response.json({ error: "Album nicht gefunden." }, { status: 404 })
+  }
+  if (!albumIsOpen(album)) {
+    return Response.json({ error: "Dieses Album ist noch nicht freigeschaltet." }, { status: 403 })
   }
 
   const mediaId = randomUUID()

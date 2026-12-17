@@ -14,7 +14,7 @@ export function CreatePersonForm() {
     <form action={action} className="space-y-4 rounded-[1.6rem] border border-line bg-paper p-6">
       <h2 className="font-serif text-3xl tracking-tight">Konto anlegen</h2>
       <p className="text-sm leading-6 text-muted">
-        Ein kostenloses Konto legt Alben als Geschenk an. Das Passwort sagst du der Person selbst, eine Mail verschickt die App noch nicht.
+        Wer ein Fest anlegen will, registriert sich selbst. Dieses Formular ist nur der Ersatz, wenn du das Passwort selbst weitergibst.
       </p>
       <label className="block text-sm font-medium">
         Name
@@ -27,10 +27,6 @@ export function CreatePersonForm() {
       <label className="block text-sm font-medium">
         Passwort
         <input name="password" type="password" required minLength={8} maxLength={80} autoComplete="new-password" className={`${textField} mt-2`} />
-      </label>
-      <label className="flex items-start gap-3 text-sm leading-6">
-        <input type="checkbox" name="complimentary" defaultChecked className="mt-1" />
-        <span>Kostenlos. Neue Alben dieses Kontos sind Geschenke.</span>
       </label>
       {state.error && <p className="text-sm text-wine">{state.error}</p>}
       {state.notice && <p className="text-sm text-sage">{state.notice}</p>}

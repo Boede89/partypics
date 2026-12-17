@@ -18,6 +18,9 @@ export function SiteHeader() {
             {link.label}
           </Link>
         ))}
+        <Link href="/konto/registrieren" className="hover:text-ink">
+          Registrieren
+        </Link>
         <Link href="/konto/login" className="hover:text-ink">
           Konto
         </Link>

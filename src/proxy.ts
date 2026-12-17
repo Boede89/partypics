@@ -6,7 +6,7 @@ import { USER_COOKIE, userIdFromCookie } from "@/lib/user-token"
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
   if (pathname.startsWith("/konto") || pathname.startsWith("/api/konto")) {
-    if (pathname === "/konto/login") return NextResponse.next()
+    if (pathname === "/konto/login" || pathname === "/konto/registrieren") return NextResponse.next()
     const userId = await userIdFromCookie(request.cookies.get(USER_COOKIE)?.value ?? "")
     if (userId) return NextResponse.next()
     if (pathname.startsWith("/api/")) {

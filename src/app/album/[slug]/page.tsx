@@ -7,6 +7,7 @@ import { Wordmark } from "@/components/wordmark";
 import { formatEventDate } from "@/lib/format";
 import { loadGallery } from "@/lib/gallery";
 import { maxUploadMb } from "@/lib/env";
+import { albumIsOpen } from "@/lib/album-access";
 import { resolveChallengeTexts } from "@/lib/photo-challenges";
 import { prisma } from "@/lib/prisma";
 
@@ -26,12 +27,25 @@ async function GuestAlbum({ params }: { params: Promise<{ slug: string }> }) {
   const album = await prisma.album.findUnique({
     where: { slug },
     select: {
+      ownerId: true,
+      planStatus: true,
       challengeEnabled: true,
       challengeIntro: true,
       selectedChallengeIds: true,
       customChallenges: true,
     },
   });
+  if (album && !albumIsOpen(album)) {
+    return (
+      <main className="mx-auto flex min-h-full w-full max-w-xl flex-col justify-center px-5 py-16">
+        <Wordmark />
+        <h1 className="mt-8 font-serif text-5xl tracking-tight">{gallery.album.title}</h1>
+        <p className="mt-4 text-lg leading-8 text-muted">
+          Dieses Album ist noch nicht freigeschaltet. Gäste können hier noch keine Fotos hochladen.
+        </p>
+      </main>
+    );
+  }
   const challenges =
     album?.challengeEnabled === false
       ? []

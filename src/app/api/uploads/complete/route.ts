@@ -1,6 +1,7 @@
 import { GetObjectCommand } from "@aws-sdk/client-s3"
 import sharp from "sharp"
 import { thumbnailObjectKey } from "@/lib/files"
+import { albumIsOpen } from "@/lib/album-access"
 import { prisma } from "@/lib/prisma"
 import { bucketName, putObject, s3 } from "@/lib/s3"
 
@@ -46,9 +47,15 @@ export async function POST(request: Request) {
     return Response.json({ error: "Upload unvollständig." }, { status: 400 })
   }
 
-  const media = await prisma.media.findUnique({ where: { id: mediaId } })
+  const media = await prisma.media.findUnique({
+    where: { id: mediaId },
+    include: { album: { select: { ownerId: true, planStatus: true } } },
+  })
   if (!media) {
     return Response.json({ error: "Upload nicht gefunden." }, { status: 404 })
+  }
+  if (!albumIsOpen(media.album)) {
+    return Response.json({ error: "Dieses Album ist noch nicht freigeschaltet." }, { status: 403 })
   }
   if (media.status === "ready") {
     return Response.json({ ok: true })
