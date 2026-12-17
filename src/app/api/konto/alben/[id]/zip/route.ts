@@ -1,0 +1,12 @@
+import { albumZipResponse } from "@/lib/album-zip"
+import { prisma } from "@/lib/prisma"
+import { currentUser } from "@/lib/user-session"
+
+export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
+  const user = await currentUser()
+  if (!user) return Response.json({ error: "Nicht angemeldet." }, { status: 401 })
+  const { id } = await context.params
+  const album = await prisma.album.findFirst({ where: { id, ownerId: user.id }, select: { id: true } })
+  if (!album) return new Response("Album nicht gefunden.", { status: 404 })
+  return albumZipResponse(id)
+}

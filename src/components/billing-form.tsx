@@ -47,6 +47,7 @@ export function BillingForm({
           Stand
           <select name="planStatus" defaultValue={planStatus} className={`${textField} mt-2`}>
             <option value="offen">Offen</option>
+            <option value="geschenkt">Geschenkt</option>
             <option value="bezahlt">Bezahlt</option>
             <option value="beendet">Beendet</option>
           </select>

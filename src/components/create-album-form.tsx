@@ -54,6 +54,10 @@ export function CreateAlbumForm() {
             className={`${textField} mt-2 resize-y`}
           />
         </div>
+        <label className="flex items-start gap-3 text-sm leading-6">
+          <input type="checkbox" name="gift" className="mt-1" />
+          <span>Als Geschenk anlegen. QR-Code, Druck, Fotospiel, Diashow und ZIP bleiben kostenlos.</span>
+        </label>
         {state.error && <p className="text-sm text-wine">{state.error}</p>}
         <button type="submit" className={primaryButton} disabled={pending}>
           {pending ? "Legt an …" : "Album anlegen"}

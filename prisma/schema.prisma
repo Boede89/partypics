@@ -27,9 +27,22 @@ model Album {
   trialPhotoLimit      Int       @default(20)
   selectedChallengeIds String    @default("[]")
   customChallenges     String    @default("[]")
+  ownerId              String?
+  owner                User?     @relation(fields: [ownerId], references: [id], onDelete: SetNull)
   createdAt            DateTime  @default(now())
   updatedAt            DateTime  @updatedAt
   media                Media[]
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  name          String   @default("")
+  passwordHash  String
+  complimentary Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  albums        Album[]
 }
 
 model Media {

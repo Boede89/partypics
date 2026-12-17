@@ -7,7 +7,8 @@ import { safeEqual } from "@/lib/auth-token"
 import { deleteStoredObjects } from "@/lib/s3"
 import { prisma } from "@/lib/prisma"
 import { isPrintTheme } from "@/lib/print-themes"
-import { FEST_PRICE_CENTS, addMonths, parseDay, parseEuroToCents } from "@/lib/pricing"
+import { FEST_PRICE_CENTS, addMonths, giftFields, parseDay, parseEuroToCents } from "@/lib/pricing"
+import { currentUser } from "@/lib/user-session"
 import { slugify } from "@/lib/slug"
 
 export type ActionState = { error: string; notice?: string }
@@ -96,8 +97,7 @@ export async function createAlbum(_prev: ActionState, formData: FormData): Promi
           slug: slugify(title),
           tableCardText: welcomeText || "Scannen und die eigenen Bilder ins Album legen.",
           retentionUntil: addMonths(date, 12),
-          planTier: "probe",
-          planStatus: "offen",
+          ...(formData.get("gift") === "on" ? giftFields() : { planTier: "probe", planStatus: "offen" }),
         },
       })
       createdId = album.id
@@ -143,9 +143,19 @@ async function ownedAlbum(id: string) {
   return prisma.album.findUnique({ where: { id } })
 }
 
+async function editableAlbum(id: string) {
+  if (!id) return null
+  const album = await prisma.album.findUnique({ where: { id } })
+  if (!album) return null
+  if (await isAdmin()) return album
+  const user = await currentUser()
+  if (user && album.ownerId === user.id) return album
+  return null
+}
+
 export async function savePrintSettings(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const id = String(formData.get("id") ?? "")
-  const album = await ownedAlbum(id)
+  const album = await editableAlbum(id)
   if (!album) return { error: "Bitte zuerst anmelden." }
 
   const themeId = String(formData.get("themeId") ?? "")
@@ -161,12 +171,13 @@ export async function savePrintSettings(_prev: ActionState, formData: FormData):
   })
   revalidatePath(`/admin/albums/${id}`)
   revalidatePath(`/admin/albums/${id}/druck`)
+  revalidatePath(`/konto/alben/${id}/druck`)
   return { error: "", notice: "Tischkarte gespeichert." }
 }
 
 export async function saveChallenges(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const id = String(formData.get("id") ?? "")
-  const album = await ownedAlbum(id)
+  const album = await editableAlbum(id)
   if (!album) return { error: "Bitte zuerst anmelden." }
 
   const intro = String(formData.get("intro") ?? "").trim()
@@ -196,6 +207,7 @@ export async function saveChallenges(_prev: ActionState, formData: FormData): Pr
   })
   revalidatePath(`/album/${album.slug}`)
   revalidatePath(`/admin/albums/${id}/druck`)
+  revalidatePath(`/konto/alben/${id}/druck`)
   return { error: "", notice: "Fotospiel gespeichert." }
 }
 
@@ -207,7 +219,7 @@ export async function saveBilling(_prev: ActionState, formData: FormData): Promi
   const planTier = String(formData.get("planTier") ?? "")
   const planStatus = String(formData.get("planStatus") ?? "")
   if (planTier !== "probe" && planTier !== "fest") return { error: "Unbekanntes Paket." }
-  if (!["offen", "bezahlt", "beendet"].includes(planStatus)) return { error: "Unbekannter Stand." }
+  if (!["offen", "bezahlt", "beendet", "geschenkt"].includes(planStatus)) return { error: "Unbekannter Stand." }
 
   const cents = parseEuroToCents(String(formData.get("paidEuro") ?? ""))
   if (cents === null) return { error: "Der Betrag ist keine gültige Zahl." }
@@ -218,13 +230,14 @@ export async function saveBilling(_prev: ActionState, formData: FormData): Promi
   if (String(formData.get("paidAt") ?? "") && !paidAt) return { error: "Das Zahldatum stimmt nicht." }
   if (String(formData.get("retentionUntil") ?? "") && !retentionUntil) return { error: "Das Speicherdatum stimmt nicht." }
 
-  const resolvedPaidAt = planStatus === "bezahlt" ? paidAt ?? new Date() : paidAt
-  const resolvedCents = planTier === "fest" && cents === 0 && planStatus === "bezahlt" ? FEST_PRICE_CENTS : cents
+  const gifted = planStatus === "geschenkt"
+  const resolvedPaidAt = gifted ? null : planStatus === "bezahlt" ? paidAt ?? new Date() : paidAt
+  const resolvedCents = gifted ? 0 : planTier === "fest" && cents === 0 && planStatus === "bezahlt" ? FEST_PRICE_CENTS : cents
 
   await prisma.album.update({
     where: { id },
     data: {
-      planTier,
+      planTier: gifted ? "fest" : planTier,
       planStatus,
       paidCents: resolvedCents,
       paidAt: resolvedPaidAt,

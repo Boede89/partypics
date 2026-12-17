@@ -25,8 +25,18 @@ export function planLabel(tier: string) {
 
 export function statusLabel(status: string) {
   if (status === "bezahlt") return "Bezahlt"
+  if (status === "geschenkt") return "Geschenkt"
   if (status === "beendet") return "Beendet"
   return "Offen"
+}
+
+export function giftFields() {
+  return {
+    planTier: "fest",
+    planStatus: "geschenkt",
+    paidCents: 0,
+    paidAt: null,
+  }
 }
 
 export function dateInputValue(date: Date | null) {

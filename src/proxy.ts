@@ -1,9 +1,22 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 import { ADMIN_COOKIE, adminPassword, adminToken, safeEqual } from "@/lib/auth-token"
+import { USER_COOKIE, userIdFromCookie } from "@/lib/user-token"
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
+  if (pathname.startsWith("/konto") || pathname.startsWith("/api/konto")) {
+    if (pathname === "/konto/login") return NextResponse.next()
+    const userId = await userIdFromCookie(request.cookies.get(USER_COOKIE)?.value ?? "")
+    if (userId) return NextResponse.next()
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 })
+    }
+    const login = new URL("/konto/login", request.url)
+    login.searchParams.set("next", pathname)
+    return NextResponse.redirect(login)
+  }
+
   if (pathname === "/admin/login") return NextResponse.next()
 
   const password = adminPassword()
@@ -31,5 +44,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin", "/admin/:path*", "/api/admin/:path*"],
+  matcher: ["/admin", "/admin/:path*", "/api/admin/:path*", "/konto", "/konto/:path*", "/api/konto/:path*"],
 }

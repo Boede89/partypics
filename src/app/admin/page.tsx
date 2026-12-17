@@ -30,17 +30,19 @@ async function AdminHome() {
   const albums = await prisma.album.findMany({
     orderBy: [{ eventDate: "desc" }, { createdAt: "desc" }],
     include: {
+      owner: { select: { email: true, name: true } },
       _count: { select: { media: { where: { status: "ready" } } } },
     },
   });
 
   const paid = albums.filter((album) => album.planStatus === "bezahlt");
+  const gifted = albums.filter((album) => album.planStatus === "geschenkt");
   const revenue = paid.reduce((sum, album) => sum + (album.paidCents ?? 0), 0);
   const today = new Date();
 
   return (
     <div className="space-y-8">
-      <section className="grid gap-3 sm:grid-cols-3">
+      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <article className="rounded-3xl border border-line bg-paper px-5 py-4">
           <p className="text-xs uppercase tracking-[0.16em] text-muted">Alben</p>
           <p className="mt-2 font-serif text-4xl">{albums.length}</p>
@@ -48,6 +50,10 @@ async function AdminHome() {
         <article className="rounded-3xl border border-line bg-paper px-5 py-4">
           <p className="text-xs uppercase tracking-[0.16em] text-muted">Bezahlte Feste</p>
           <p className="mt-2 font-serif text-4xl">{paid.length}</p>
+        </article>
+        <article className="rounded-3xl border border-line bg-paper px-5 py-4">
+          <p className="text-xs uppercase tracking-[0.16em] text-muted">Geschenkt</p>
+          <p className="mt-2 font-serif text-4xl">{gifted.length}</p>
         </article>
         <article className="rounded-3xl border border-line bg-paper px-5 py-4">
           <p className="text-xs uppercase tracking-[0.16em] text-muted">Eingegangen</p>
@@ -68,6 +74,7 @@ async function AdminHome() {
                   <tr>
                     <th className="py-2 font-medium">Album</th>
                     <th className="py-2 font-medium">Dateien</th>
+                    <th className="py-2 font-medium">Konto</th>
                     <th className="py-2 font-medium">Paket</th>
                     <th className="py-2 font-medium">Zahlung</th>
                     <th className="py-2 font-medium">Speicher bis</th>
@@ -86,6 +93,7 @@ async function AdminHome() {
                           <span className="mt-1 block text-muted">{formatEventDate(album.eventDate)}</span>
                         </td>
                         <td className="py-3 pr-3">{album._count.media}</td>
+                        <td className="py-3 pr-3">{album.owner ? album.owner.name || album.owner.email : "Admin"}</td>
                         <td className="py-3 pr-3">{planLabel(album.planTier)}</td>
                         <td className="py-3 pr-3">
                           {statusLabel(album.planStatus)}
