@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f3eee6;
+  --foreground: #1c1915;
+  --paper: #fbf7f2;
+  --ink: #1c1915;
+  --muted: #5e564e;
+  --line: #e3d8c9;
+  --wine: #7c2f3b;
+  --wine-deep: #5e232c;
+  --sage: #3d5c4c;
+  --gold: #a9783b;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-wine: var(--wine);
+  --color-wine-deep: var(--wine-deep);
+  --color-sage: var(--sage);
+  --color-gold: var(--gold);
+  --font-sans: var(--font-outfit), sans-serif;
+  --font-serif: var(--font-fraunces), serif;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background:
+    radial-gradient(1100px 480px at 8% -10%, rgba(124, 47, 59, 0.09), transparent 55%),
+    radial-gradient(900px 420px at 100% 0%, rgba(169, 120, 59, 0.16), transparent 46%),
+    var(--background);
+  color: var(--foreground);
+  font-family: var(--font-outfit), sans-serif;
+}
+
+::selection {
+  background: #efd0cc;
+}
+
+:focus-visible {
+  outline: 2px solid var(--wine);
+  outline-offset: 3px;
+}
+
+dialog.viewer {
+  border: 0;
+}
+
+dialog.viewer::backdrop {
+  background: rgba(28, 25, 21, 0.9);
+}
+
+dialog.viewer[open] {
+  display: flex;
+}
+
+@keyframes kenburns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.045);
+  }
+}
+
+.kenburns {
+  animation: kenburns 8s ease-out forwards;
+}
+
+@keyframes slide-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.slide-progress {
+  transform-origin: left center;
+  animation: slide-progress 7s linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kenburns,
+  .slide-progress {
+    animation: none;
+  }
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  body {
+    background: white !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-area {
+    position: fixed;
+    inset: 0;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: white !important;
+  }
+
+  .qr-print img {
+    width: 92mm !important;
+    height: 92mm !important;
+  }
+}

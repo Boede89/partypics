@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Album {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  eventDate   DateTime
+  welcomeText String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  media       Media[]
+}
+
+model Media {
+  id           String   @id @default(cuid())
+  albumId      String
+  album        Album    @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  guestName    String?
+  originalKey  String
+  thumbnailKey String?
+  fileName     String
+  mimeType     String
+  kind         String
+  sizeBytes    Int
+  width        Int?
+  height       Int?
+  status       String   @default("pending")
+  createdAt    DateTime @default(now())
+
+  @@index([albumId, status, createdAt])
+}
